@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniHelp — техническая помощь студентам</title>
+<style>
+:root{--navy:#172554;--blue:#3157d5;--sky:#eef3ff;--ink:#1f2937;--muted:#64748b;--line:#e5eaf3;--white:#fff;--green:#16845b;--orange:#b86a13}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f6f8fc;color:var(--ink)}
+header{background:linear-gradient(120deg,#172554,#3157d5);color:white;padding:26px max(20px,calc((100% - 1100px)/2))}
+header .brand{font-size:25px;font-weight:800;letter-spacing:.2px}header p{margin:8px 0 0;color:#dce6ff}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}nav button{border:1px solid #ffffff55;background:#ffffff16;color:white;padding:10px 14px;border-radius:10px;cursor:pointer}
+nav button.active,nav button:hover{background:white;color:#1e3a8a}
+main{max-width:1100px;margin:25px auto;padding:0 18px}.page{display:none}.page.active{display:block}
+.hero{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;margin-bottom:18px;box-shadow:0 5px 18px #1e293b08}
+h1{font-size:28px;margin:0 0 10px;color:var(--navy)}h2{font-size:21px;color:var(--navy);margin:0 0 15px}h3{margin:0 0 8px}
+.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px}
+.metric{font-size:30px;font-weight:800;color:var(--blue);margin-top:8px}
+label{display:block;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white}
+textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn.secondary{background:#e8edff;color:#233e9b}.btn.danger{background:#fff0ef;color:#b42318}.btn:disabled{opacity:.5;cursor:not-allowed}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ticket{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:white}
+.ticket-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#eef2ff;color:#3347a5;font-size:12px;font-weight:700}
+.status-new{background:#fff4df;color:#9a5a00}.status-work{background:#e8efff;color:#2648ad}.status-done{background:#e4f7ee;color:#16734e}
+.small{font-size:13px;color:var(--muted)}.empty{padding:20px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd5e1;border-radius:12px}
+#qrbox{margin-top:16px;min-height:80px;display:flex;align-items:center;justify-content:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px}
+#qrcode img,#qrcode canvas{max-width:100%}footer{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+@media(max-width:650px){.formgrid{grid-template-columns:1fr}header{padding:22px 18px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">UniHelp</div>
+ <p>Техническая помощь студентам — сообщайте о проблемах и отслеживайте заявки</p>
+ <nav>
+  <button class="active" data-page="home">Главная</button>
+  <button data-page="new">Создать заявку</button>
+  <button data-page="requests">Мои заявки</button>
+  <button data-page="stats">Аналитика</button>
+  <button data-page="qr">QR-код</button>
+ </nav>
+</header>
+<main>
+<section id="home" class="page active">
+ <div class="hero">
+  <h1>Техническая помощь — в одном месте</h1>
+  <p>UniHelp помогает студентам сообщать о неисправностях и технических трудностях в университете. Создайте заявку, укажите категорию и следите за её статусом.</p>
+  <button class="btn" onclick="showPage('new')">Оставить заявку</button>
+ </div>
+ <div class="grid">
+  <div class="card"><h3>Быстрое обращение</h3><p class="muted">Опишите проблему и отправьте её через простую форму.</p></div>
+  <div class="card"><h3>Понятные статусы</h3><p class="muted">Проверяйте, зарегистрирована ли заявка, находится ли она в работе или выполнена.</p></div>
+  <div class="card"><h3>Общая аналитика</h3><p class="muted">Смотрите количество обращений и наиболее частые категории.</p></div>
+ </div>
+</section>
+<section id="new" class="page">
+ <div class="hero"><h1>Создать заявку</h1><p class="muted">Заполните поля. После отправки заявке будет присвоен номер.</p>
+ <form id="ticketForm">
+  <input type="hidden" id="editingId" value="">
+  <div class="formgrid">
+   <div><label for="student">Имя студента</label><input id="student" required maxlength="60" placeholder="Например, Айбиби"></div>
+   <div><label for="category">Категория проблемы</label><select id="category" required><option value="">Выберите категорию</option><option>Интернет / Wi-Fi</option><option>Компьютер / ноутбук</option><option>Проектор / экран</option><option>Программное обеспечение</option><option>Другое оборудование</option></select></div>
+  </div>
+  <label for="place">Место возникновения проблемы</label><input id="place" required maxlength="100" placeholder="Например, аудитория 205">
+  <label for="description">Описание проблемы</label><textarea id="description" required maxlength="600" placeholder="Кратко опишите, что произошло"></textarea>
+  <button class="btn" id="submitTicket" type="submit">Отправить заявку</button>
+  <button class="btn secondary" id="cancelEdit" type="button" style="display:none">Отменить редактирование</button>
+  <p id="formMessage" role="status" class="small"></p>
+ </form></div>
+</section>
+<section id="requests" class="page">
+ <div class="hero"><h1>Заявки</h1><p class="muted">Поиск, фильтрация, сортировка и управление заявками. Данные сохраняются в этом браузере.</p>
+ <div class="formgrid">
+  <div><label for="search">Поиск</label><input id="search" placeholder="Номер, имя, описание..." oninput="renderTickets()"></div>
+  <div><label for="filter">Фильтр по статусу</label><select id="filter" onchange="renderTickets()"><option value="">Все статусы</option><option>Новая</option><option>В работе</option><option>Выполнена</option></select></div>
+  <div><label for="categoryFilter">Фильтр по категории</label><select id="categoryFilter" onchange="renderTickets()"><option value="">Все категории</option><option>Интернет / Wi-Fi</option><option>Компьютер / ноутбук</option><option>Проектор / экран</option><option>Программное обеспечение</option><option>Другое оборудование</option></select></div>
+  <div><label for="sortOrder">Сортировка</label><select id="sortOrder" onchange="renderTickets()"><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="name-asc">По имени: А–Я</option><option value="name-desc">По имени: Я–А</option></select></div>
+ </div>
+ <button class="btn secondary" id="resetFilters" type="button">Сбросить поиск и фильтры</button>
+ <div id="ticketList"></div></div>
+</section>
+<section id="stats" class="page">
+ <div class="hero"><h1>Результаты и аналитика</h1><p class="muted">Статистика автоматически обновляется после создания и изменения заявок.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">Всего заявок</div><div class="metric" id="total">0</div></div>
+  <div class="card"><div class="muted">Новые</div><div class="metric" id="newCount">0</div></div>
+  <div class="card"><div class="muted">В работе</div><div class="metric" id="workCount">0</div></div>
+  <div class="card"><div class="muted">Выполнены</div><div class="metric" id="doneCount">0</div></div>
+ </div><h2 style="margin-top:22px">Заявки по категориям</h2><div id="categoryStats"></div></div>
+</section>
+<section id="qr" class="page">
+ <div class="hero"><h1>Генератор QR-кодов</h1><p class="muted">Введите ссылку на опубликованный UniHelp или текст, который нужно закодировать. Для QR-библиотеки требуется подключение к интернету.</p>
+ <label for="qrText">Ссылка или текст</label><textarea id="qrText" placeholder="Вставьте ссылку на опубликованное приложение или напишите текст">UniHelp — техническая помощь студентам</textarea>
+ <button class="btn" id="generateQR">Сгенерировать QR-код</button>
+ <div id="qrbox"><div id="qrcode" class="muted">Здесь появится QR-код</div></div>
+ <button class="btn secondary" id="downloadQR" disabled>Скачать PNG</button><p id="qrMessage" class="small"></p>
+ </div>
+</section>
+</main>
+<footer>UniHelp · MVP учебного проекта · Данные заявок хранятся локально в браузере</footer>
+
+<script>
+const KEY='unihelp_tickets_v1';
+let tickets=[];
+try{tickets=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tickets))tickets=[];}catch(e){tickets=[];}
+function save(){localStorage.setItem(KEY,JSON.stringify(tickets));}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='requests')renderTickets();if(id==='stats')renderStats();}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+let editingId = '';
+document.getElementById('ticketForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const student=document.getElementById('student').value.trim(),
+ category=document.getElementById('category').value,
+ place=document.getElementById('place').value.trim(),
+ description=document.getElementById('description').value.trim(),
+ msg=document.getElementById('formMessage');
+ if(!student||!category||!place||!description){msg.textContent='Заполните все поля.';return;}
+ if(editingId){
+  const item=tickets.find(t=>t.id===editingId);
+  if(!item){msg.textContent='Заявка не найдена. Обновите список.';return;}
+  item.student=student;item.category=category;item.place=place;item.description=description;
+  save();msg.textContent='Изменения заявки '+item.id+' сохранены.';
+  editingId='';document.getElementById('editingId').value='';
+  document.getElementById('submitTicket').textContent='Отправить заявку';
+  document.getElementById('cancelEdit').style.display='none';
+ } else {
+  const id='UH-'+String(Date.now()).slice(-7);
+  tickets.unshift({id,student,category,place,description,status:'Новая',date:new Date().toLocaleString('ru-RU'),createdAt:Date.now()});
+  save();msg.textContent='Заявка '+id+' успешно создана.';
+ }
+ e.target.reset();renderStats();renderTickets();
+});
+function startEdit(id){
+ const t=tickets.find(x=>x.id===id);if(!t)return;
+ editingId=id;document.getElementById('editingId').value=id;
+ document.getElementById('student').value=t.student;
+ document.getElementById('category').value=t.category;
+ document.getElementById('place').value=t.place;
+ document.getElementById('description').value=t.description;
+ document.getElementById('submitTicket').textContent='Сохранить изменения';
+ document.getElementById('cancelEdit').style.display='inline-block';
+ document.getElementById('formMessage').textContent='Редактирование заявки '+id;
+ showPage('new');
+}
+function cancelEdit(){
+ editingId='';document.getElementById('editingId').value='';
+ document.getElementById('ticketForm').reset();
+ document.getElementById('submitTicket').textContent='Отправить заявку';
+ document.getElementById('cancelEdit').style.display='none';
+ document.getElementById('formMessage').textContent='Редактирование отменено.';
+}
+document.getElementById('cancelEdit').addEventListener('click',cancelEdit);
+document.getElementById('resetFilters').addEventListener('click',()=>{
+ document.getElementById('search').value='';
+ document.getElementById('filter').value='';
+ document.getElementById('categoryFilter').value='';
+ document.getElementById('sortOrder').value='newest';
+ renderTickets();
+});
+function renderTickets(){
+ const q=(document.getElementById('search')?.value||'').toLowerCase(),
+ f=document.getElementById('filter')?.value||'',
+ cat=document.getElementById('categoryFilter')?.value||'',
+ sort=document.getElementById('sortOrder')?.value||'newest';
+ let list=tickets.filter(t=>(!f||t.status===f)&&(!cat||t.category===cat)&&[t.id,t.student,t.category,t.place,t.description].join(' ').toLowerCase().includes(q));
+ list.sort((a,b)=>{
+  if(sort==='name-asc')return a.student.localeCompare(b.student,'ru');
+  if(sort==='name-desc')return b.student.localeCompare(a.student,'ru');
+  const ai=Number(a.createdAt)||0,bi=Number(b.createdAt)||0;
+  const diff=ai-bi;
+  if(diff!==0)return sort==='oldest'?diff:-diff;
+  return sort==='oldest'?tickets.indexOf(a)-tickets.indexOf(b):tickets.indexOf(b)-tickets.indexOf(a);
+ });
+ const root=document.getElementById('ticketList');root.innerHTML='';
+ if(!list.length){root.innerHTML='<div class="empty">Заявки не найдены. Измените параметры поиска или создайте первую заявку.</div>';return;}
+ list.forEach(t=>{
+  const el=document.createElement('div');el.className='ticket';
+  const top=document.createElement('div');top.className='ticket-top';
+  const strong=document.createElement('strong');strong.textContent=t.id;
+  const pill=document.createElement('span');pill.className='pill '+(t.status==='Новая'?'status-new':t.status==='В работе'?'status-work':'status-done');pill.textContent=t.status;
+  top.append(strong,pill);el.append(top);
+  const info=document.createElement('p');info.textContent=t.student+' · '+t.category+' · '+t.place;el.append(info);
+  const desc=document.createElement('p');desc.textContent=t.description;el.append(desc);
+  const date=document.createElement('div');date.className='small';date.textContent='Создана: '+t.date;el.append(date);
+  const controls=document.createElement('div');controls.className='actions';
+  const select=document.createElement('select');['Новая','В работе','Выполнена'].forEach(st=>{const o=document.createElement('option');o.value=st;o.textContent=st;o.selected=t.status===st;select.append(o);});
+  select.setAttribute('aria-label','Изменить статус заявки '+t.id);
+  select.addEventListener('change',()=>{t.status=select.value;save();renderTickets();renderStats();});
+  const edit=document.createElement('button');edit.className='btn secondary';edit.type='button';edit.textContent='Редактировать';edit.addEventListener('click',()=>startEdit(t.id));
+  const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='Удалить';del.addEventListener('click',()=>{
+   if(confirm('Удалить заявку '+t.id+'?')){tickets=tickets.filter(x=>x.id!==t.id);save();renderTickets();renderStats();}
+  });
+  controls.append(select,edit,del);el.append(controls);root.append(el);
+ });
+}
+function renderStats(){
+ const count=s=>tickets.filter(t=>t.status===s).length;
+ document.getElementById('total').textContent=tickets.length;document.getElementById('newCount').textContent=count('Новая');document.getElementById('workCount').textContent=count('В работе');document.getElementById('doneCount').textContent=count('Выполнена');
+ const cats={};tickets.forEach(t=>cats[t.category]=(cats[t.category]||0)+1);
+ const root=document.getElementById('categoryStats');root.innerHTML='';
+ if(!Object.keys(cats).length){root.innerHTML='<div class="empty">Пока нет данных для аналитики.</div>';return;}
+ Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([name,n])=>{const row=document.createElement('div');row.className='ticket';const label=document.createElement('strong');label.textContent=name+' — '+n;const bar=document.createElement('div');bar.style.cssText='height:9px;background:#e8edff;border-radius:9px;margin-top:9px;overflow:hidden';const fill=document.createElement('div');fill.style.cssText='height:100%;width:'+(n/tickets.length*100)+'%;background:#3157d5;border-radius:9px';bar.append(fill);row.append(label,bar);root.append(row);});
+}
+let qrImageUrl='';
+document.getElementById('generateQR').addEventListener('click',()=>{
+ const value=document.getElementById('qrText').value.trim(),root=document.getElementById('qrcode'),msg=document.getElementById('qrMessage'),download=document.getElementById('downloadQR');
+ root.innerHTML='';download.disabled=true;qrImageUrl='';
+ if(!value){msg.textContent='Введите ссылку или текст.';return;}
+ msg.textContent='Создаём QR-код…';
+ qrImageUrl='https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data='+encodeURIComponent(value);
+ const img=new Image();img.alt='QR-код для UniHelp';img.width=220;img.height=220;img.style.maxWidth='100%';
+ img.onload=()=>{root.innerHTML='';root.appendChild(img);download.disabled=false;msg.textContent='QR-код создан. Отсканируйте его камерой смартфона.';};
+ img.onerror=()=>{msg.textContent='Не удалось загрузить QR-код. Проверьте подключение к интернету и попробуйте ещё раз.';};
+ img.src=qrImageUrl;
+});
+document.getElementById('downloadQR').addEventListener('click',async()=>{
+ if(!qrImageUrl)return;
+ try{const response=await fetch(qrImageUrl);if(!response.ok)throw new Error('download');const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='UniHelp_QR.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ catch(e){window.open(qrImageUrl,'_blank');document.getElementById('qrMessage').textContent='QR-код открыт отдельно. Нажмите на него правой кнопкой мыши и выберите «Сохранить изображение как…».';}
+});
+renderStats();
+renderTickets();
+</script>
+</body></html>
